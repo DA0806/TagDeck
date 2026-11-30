@@ -1,0 +1,43 @@
+[package]
+name = "tagdeck"
+version = "1.0.0"
+description = "TagDeck — Professional DJ Metadata Editor"
+authors = ["TagDeck"]
+edition = "2021"
+
+[lib]
+name = "tagdeck_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+lofty = "0.22"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "flac", "wav", "aiff", "ogg", "vorbis", "isomp4", "aac", "alac", "pcm"] }
+rodio = { version = "0.20", default-features = false, features = ["symphonia-all"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "fs", "macros", "time"] }
+walkdir = "2"
+thiserror = "2"
+parking_lot = "0.12"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = "thin"
+opt-level = 3
+strip = true
