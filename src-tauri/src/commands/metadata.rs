@@ -71,7 +71,8 @@ pub async fn save_tracks_batch(
             }
         };
 
-        // Release player handle if this file is currently loaded in rodio so Windows file lock doesn't block write
+        // Release player and waveform analyzer handles if this file is currently open so Windows file lock doesn't block write
+        state.waveform.cancel_for_path(&allowed);
         let paused_playback = state.player.release_if_open(&allowed);
 
         let mut backup_id: Option<String> = None;
@@ -107,21 +108,18 @@ pub async fn save_tracks_batch(
 
         match write_outcome {
             Ok((updated, warnings)) => {
-                // Re-cue player at the same position if we released it
+                // Re-cue player at the exact same position and play/pause state if we released it
                 if let Some((played_id, pos_ms, was_playing)) = paused_playback {
                     let dur = updated.properties.duration_ms;
-                    if state.player.load_and_play(
+                    let _ = state.player.load_and_play(
                         played_id,
                         updated.path.clone(),
                         dur,
                         settings.player_volume,
                         settings.player_muted,
-                    ).is_ok() {
-                        let _ = state.player.seek(pos_ms);
-                        if !was_playing {
-                            let _ = state.player.toggle_play_pause();
-                        }
-                    }
+                        !was_playing,
+                        if pos_ms > 0 { Some(pos_ms) } else { None },
+                    );
                 }
 
                 results.push(SaveResultItem {
@@ -192,6 +190,7 @@ pub async fn convert_id3_version(
         }
     };
 
+    state.waveform.cancel_for_path(&allowed);
     let _ = state.player.release_if_open(&allowed);
     let backup = state
         .backups

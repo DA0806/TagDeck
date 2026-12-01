@@ -231,6 +231,32 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">
+              {t.settings.waveformColorMode}
+            </label>
+            <div className="max-w-xs">
+              <Select
+                value={settings.waveformColorMode ?? "3band"}
+                onValueChange={(v) =>
+                  void updateSettings({
+                    waveformColorMode: v as "3band" | "rgb",
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="3band">{t.settings.waveformMode3Band}</SelectItem>
+                    <SelectItem value="rgb">{t.settings.waveformModeRgb}</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between rounded-md border border-border bg-surface-elevated px-3 py-2">
             <span className="text-xs">{t.settings.recursiveImport}</span>
             <Switch

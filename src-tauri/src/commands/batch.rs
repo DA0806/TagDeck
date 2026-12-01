@@ -112,6 +112,7 @@ pub async fn rename_files_batch(
             continue;
         }
 
+        state.waveform.cancel_for_path(&allowed);
         let _ = state.player.release_if_open(&allowed);
 
         if req.create_backup {

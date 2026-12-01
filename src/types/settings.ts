@@ -32,6 +32,8 @@ export type TableColumnId =
   | "year"
   | "status";
 
+import type { WaveformMode } from "../features/player/waveform/types";
+
 export interface AppSettings {
   theme: ThemeMode;
   language: AppLanguage;
@@ -45,4 +47,5 @@ export interface AppSettings {
   lastUsedFolder: string | null;
   playerVolume: number;
   playerMuted: boolean;
+  waveformColorMode: WaveformMode;
 }

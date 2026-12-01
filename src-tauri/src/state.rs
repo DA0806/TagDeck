@@ -6,6 +6,7 @@ use std::sync::Arc;
 use parking_lot::RwLock;
 
 use crate::audio::player::AudioPlayerHandle;
+use crate::audio::waveform::WaveformManager;
 use crate::filesystem::backups::BackupManager;
 use crate::filesystem::scope::SessionScope;
 use crate::models::settings::{AppSettings, FormatCapabilityMatrix};
@@ -17,6 +18,7 @@ pub struct AppState {
     pub settings_path: PathBuf,
     pub backups: BackupManager,
     pub player: AudioPlayerHandle,
+    pub waveform: Arc<WaveformManager>,
     pub capabilities: FormatCapabilityMatrix,
     pub import_cancellations: RwLock<HashMap<String, Arc<AtomicBool>>>,
 }
@@ -26,6 +28,7 @@ impl AppState {
         let settings_path = app_config_dir.join("settings.json");
         let settings = load_settings_from_disk(&settings_path);
         let backups = BackupManager::new(app_data_dir.join("backups"));
+        let waveform = Arc::new(WaveformManager::new(app_data_dir.join("waveform_cache")));
 
         Self {
             scope: SessionScope::default(),
@@ -33,6 +36,7 @@ impl AppState {
             settings_path,
             backups,
             player: AudioPlayerHandle::spawn(),
+            waveform,
             capabilities: build_capability_matrix(),
             import_cancellations: RwLock::new(HashMap::new()),
         }

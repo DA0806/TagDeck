@@ -51,6 +51,15 @@ pub enum AppLanguage {
     En,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum WaveformColorMode {
+    #[serde(rename = "3band")]
+    #[default]
+    ThreeBand,
+    #[serde(rename = "rgb")]
+    Rgb,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -66,6 +75,8 @@ pub struct AppSettings {
     pub last_used_folder: Option<String>,
     pub player_volume: f32,
     pub player_muted: bool,
+    #[serde(default)]
+    pub waveform_color_mode: WaveformColorMode,
 }
 
 impl Default for AppSettings {
@@ -96,6 +107,7 @@ impl Default for AppSettings {
             last_used_folder: None,
             player_volume: 0.85,
             player_muted: false,
+            waveform_color_mode: WaveformColorMode::ThreeBand,
         }
     }
 }

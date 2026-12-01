@@ -1,21 +1,12 @@
 use std::path::Path;
 
-use base64::Engine;
-use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::audio::player::PlaybackStatus;
-use crate::audio::waveform::extract_waveform_peaks;
-use crate::errors::{AppResult, TagDeckError};
+use crate::audio::waveform::WaveformStartResponse;
+use crate::errors::AppResult;
 use crate::metadata::reader::read_track_record;
 use crate::state::AppState;
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AudioBlobPayload {
-    pub mime_type: String,
-    pub data_base64: String,
-}
 
 #[tauri::command]
 pub async fn player_load_and_play(
@@ -33,6 +24,8 @@ pub async fn player_load_and_play(
         record.properties.duration_ms,
         volume,
         muted,
+        false,
+        None,
     )
 }
 
@@ -47,8 +40,12 @@ pub fn player_stop(state: State<'_, AppState>) -> AppResult<PlaybackStatus> {
 }
 
 #[tauri::command]
-pub fn player_seek(state: State<'_, AppState>, position_ms: u64) -> AppResult<PlaybackStatus> {
-    state.player.seek(position_ms)
+pub fn player_seek(
+    state: State<'_, AppState>,
+    position_ms: u64,
+    track_id: Option<String>,
+) -> AppResult<PlaybackStatus> {
+    state.player.seek(position_ms, track_id)
 }
 
 #[tauri::command]
@@ -66,42 +63,46 @@ pub fn player_get_status(state: State<'_, AppState>) -> AppResult<PlaybackStatus
 }
 
 #[tauri::command]
-pub async fn get_track_waveform(
+pub async fn start_track_waveform(
+    app: AppHandle,
     state: State<'_, AppState>,
+    track_id: String,
     path: String,
-    bins: usize,
-) -> AppResult<Vec<f32>> {
+    duration_ms: u64,
+    request_id: String,
+    bins: Option<usize>,
+) -> AppResult<WaveformStartResponse> {
     let allowed = state.scope.ensure_allowed(Path::new(&path))?;
-    tokio::task::spawn_blocking(move || extract_waveform_peaks(&allowed, bins))
-        .await
-        .map_err(|e| TagDeckError::PlaybackError(e.to_string()))?
+    let app_handle = app.clone();
+    Ok(state.waveform.start_analysis(
+        track_id,
+        allowed,
+        duration_ms,
+        bins,
+        request_id,
+        move |event| {
+            let _ = app_handle.emit("waveform://progress", event);
+        },
+    ))
 }
 
 #[tauri::command]
-pub async fn read_audio_base64(
+pub fn cancel_track_waveform(state: State<'_, AppState>, request_id: Option<String>) {
+    match request_id {
+        Some(id) => state.waveform.cancel_except(Some(&id)),
+        None => state.waveform.cancel_except(None),
+    }
+}
+
+/// Grants Tauri asset protocol read access for a single verified session-allowed audio file
+/// (used only as a controlled WebView fallback when native Symphonia playback is unsupported).
+#[tauri::command]
+pub fn allow_audio_asset_file(
+    app: AppHandle,
     state: State<'_, AppState>,
     path: String,
-) -> AppResult<AudioBlobPayload> {
+) -> AppResult<String> {
     let allowed = state.scope.ensure_allowed(Path::new(&path))?;
-    let ext = allowed
-        .extension()
-        .and_then(|s| s.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    let mime_type = match ext.as_str() {
-        "opus" => "audio/ogg; codecs=opus",
-        "ogg" | "oga" => "audio/ogg",
-        "mp3" => "audio/mpeg",
-        "flac" => "audio/flac",
-        "wav" => "audio/wav",
-        "m4a" | "mp4" => "audio/mp4",
-        _ => "application/octet-stream",
-    }
-    .to_string();
-
-    let bytes = tokio::fs::read(&allowed).await?;
-    Ok(AudioBlobPayload {
-        mime_type,
-        data_base64: base64::engine::general_purpose::STANDARD.encode(&bytes),
-    })
+    let _ = app.asset_protocol_scope().allow_file(&allowed);
+    Ok(allowed.to_string_lossy().to_string())
 }

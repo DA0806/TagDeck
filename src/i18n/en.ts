@@ -206,6 +206,8 @@ export const en = {
     unmute: "Unmute",
     noTrack: "No track loaded",
     unsupportedPlayback: "Playback unavailable for this stream (tags remain editable)",
+    seekFailed: "Could not seek audio position",
+    waveformAriaLabel: "Audio waveform scrubber",
   },
   actions: {
     saveChanges: "Save Changes",
@@ -235,6 +237,9 @@ export const en = {
     backupBatch: "Batch Saves Only",
     backupAlways: "Always Create Backup",
     artworkPreset: "Default Artwork Resize Preset",
+    waveformColorMode: "Waveform Color Mode",
+    waveformMode3Band: "3Band (Rekordbox Blue / Amber / Cream)",
+    waveformModeRgb: "RGB (Red / Green / Cyan)",
     recursiveImport: "Scan Subfolders When Adding Folders",
   },
   status: {

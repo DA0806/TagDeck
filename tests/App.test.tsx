@@ -57,18 +57,42 @@ beforeAll(() => {
   }
   vi.stubGlobal("ResizeObserver", MockResizeObserver);
 
+  class MockPath2D {
+    moveTo() {}
+    lineTo() {}
+    closePath() {}
+  }
+  vi.stubGlobal("Path2D", MockPath2D);
+
   Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
     configurable: true,
     value: vi.fn(() => ({
       clearRect: vi.fn(),
       fillRect: vi.fn(),
+      rect: vi.fn(),
+      roundRect: vi.fn(),
+      clip: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      drawImage: vi.fn(),
+      setTransform: vi.fn(),
+      setLineDash: vi.fn(),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
       stroke: vi.fn(),
+      fill: vi.fn(),
+      measureText: vi.fn(() => ({ width: 32 })),
+      fillText: vi.fn(),
       scale: vi.fn(),
       fillStyle: "",
       strokeStyle: "",
+      globalAlpha: 1,
+      globalCompositeOperation: "source-over",
+      lineWidth: 1,
+      font: "",
+      textAlign: "left",
+      textBaseline: "alphabetic",
     })),
   });
 });

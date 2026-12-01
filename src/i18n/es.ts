@@ -208,6 +208,8 @@ export const es: TranslationDict = {
     unmute: "Activar sonido",
     noTrack: "Sin pista cargada",
     unsupportedPlayback: "Reproducción no disponible para este stream (metadatos editables)",
+    seekFailed: "No se pudo mover la posición de reproducción",
+    waveformAriaLabel: "Barra interactiva de forma de onda",
   },
   actions: {
     saveChanges: "Guardar Cambios",
@@ -237,6 +239,9 @@ export const es: TranslationDict = {
     backupBatch: "Solo en Guardado Masivo",
     backupAlways: "Crear Backup Siempre",
     artworkPreset: "Resolución Predeterminada de Portadas",
+    waveformColorMode: "Modo de Color del Waveform",
+    waveformMode3Band: "3Band (Rekordbox Azul / Ámbar / Crema)",
+    waveformModeRgb: "RGB (Rojo / Verde / Cian)",
     recursiveImport: "Buscar en Subcarpetas al Importar Carpetas",
   },
   status: {

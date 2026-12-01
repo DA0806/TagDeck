@@ -68,8 +68,9 @@ pub fn run() {
             commands::player::player_seek,
             commands::player::player_set_volume,
             commands::player::player_get_status,
-            commands::player::get_track_waveform,
-            commands::player::read_audio_base64,
+            commands::player::start_track_waveform,
+            commands::player::cancel_track_waveform,
+            commands::player::allow_audio_asset_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

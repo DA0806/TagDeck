@@ -35,6 +35,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lastUsedFolder: null,
   playerVolume: 0.85,
   playerMuted: false,
+  waveformColorMode: "3band",
 };
 
 export interface SettingsState {

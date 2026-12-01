@@ -44,15 +44,24 @@ export interface RenameFileResult {
   updatedTrack: TrackRecord | null;
 }
 
+import type { WaveformStartResponse } from "../features/player/waveform/types";
+
 export interface PlaybackStatus {
   trackId: string | null;
   path: string | null;
   isPlaying: boolean;
+  isPaused: boolean;
+  ended: boolean;
+  canSeek: boolean;
   positionMs: number;
   durationMs: number;
+  sampleRateHz: number | null;
+  channels: number | null;
   volume: number;
   muted: boolean;
   mode: "native" | "webview" | "none";
+  playbackGeneration: number;
+  seekGeneration: number;
   error: string | null;
 }
 
@@ -127,19 +136,55 @@ export const tauriCommands = {
 
   playerStop: () => invoke<PlaybackStatus>("player_stop"),
 
-  playerSeek: (positionMs: number) =>
-    invoke<PlaybackStatus>("player_seek", { positionMs }),
+  playerSeek: (positionMs: number, trackId?: string | null) =>
+    invoke<PlaybackStatus>("player_seek", {
+      positionMs,
+      trackId: trackId ?? null,
+    }),
 
   playerSetVolume: (volume: number, muted: boolean) =>
     invoke<PlaybackStatus>("player_set_volume", { volume, muted }),
 
   playerGetStatus: () => invoke<PlaybackStatus>("player_get_status"),
 
-  getTrackWaveform: (path: string, bins?: number) =>
-    invoke<number[]>("get_track_waveform", { path, bins: bins ?? 220 }),
+  startTrackWaveform: (
+    trackId: string,
+    path: string,
+    durationMs: number,
+    requestId: string,
+    bins?: number,
+  ) =>
+    invoke<WaveformStartResponse>("start_track_waveform", {
+      trackId,
+      path,
+      durationMs,
+      requestId,
+      bins: bins ?? null,
+    }),
 
-  readAudioBase64: (path: string) =>
-    invoke<{ mimeType: string; dataBase64: string }>("read_audio_base64", { path }),
+  cancelTrackWaveform: (requestId?: string | null) =>
+    invoke<void>("cancel_track_waveform", { requestId: requestId ?? null }),
+
+  allowAudioAssetFile: (path: string) =>
+    invoke<string>("allow_audio_asset_file", { path }),
 };
+
+export async function startTrackWaveform(
+  trackId: string,
+  path: string,
+  durationMs: number,
+  requestId: string,
+  bins?: number,
+): Promise<WaveformStartResponse> {
+  return tauriCommands.startTrackWaveform(trackId, path, durationMs, requestId, bins);
+}
+
+export async function cancelTrackWaveform(requestId?: string | null): Promise<void> {
+  return tauriCommands.cancelTrackWaveform(requestId);
+}
+
+export async function allowAudioAssetFile(path: string): Promise<string> {
+  return tauriCommands.allowAudioAssetFile(path);
+}
 
 export type { PictureTypeName };
